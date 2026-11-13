@@ -24,9 +24,11 @@
       packages = forAllSystems packagesFor;
 
       # Same derivations as `packages`, exposed so `nix flake check` actually
-      # builds them. CI runs it against this flake's own locked nixpkgs and
-      # against the stable channel that consumers pin us to via `follows`,
-      # which is what keeps pnpmDeps.hash honest on both.
+      # builds them. Nothing in CI runs this yet, so pnpmDeps.hash is only
+      # verified by hand; run it against both this flake's own locked nixpkgs
+      # and the channel consumers pin us to via `follows` before tagging:
+      #   nix flake check
+      #   nix flake check --override-input nixpkgs github:NixOS/nixpkgs/nixos-26.05
       checks = forAllSystems packagesFor;
 
       overlays.default = final: _prev: {

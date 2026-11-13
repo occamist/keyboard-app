@@ -21,10 +21,13 @@
 
 let
   # Pinned to a major rather than tracking the top-level `pnpm`, so a nixpkgs
-  # default bump cannot change the resolver -- and therefore pnpmDeps.hash --
-  # underneath us.
+  # default bump cannot change the resolver underneath us.
   #
   # this single pin governs both the deps fetch and the build.
+  #
+  # Note this pin does not fully stabilise pnpmDeps.hash: nixpkgs also changes
+  # fetchPnpmDeps itself in hash-affecting ways under a fixed fetcherVersion
+  # Expect to re-run updateHashesScript on such bumps.
   pnpm = pnpm_12;
 in
 rustPlatform.buildRustPackage (finalAttrs: {
@@ -74,8 +77,8 @@ rustPlatform.buildRustPackage (finalAttrs: {
       ];
     };
 
-    hash = "sha256-KoMePep/ROgyxY4Wt6seA4hjak5X7dlug5+K/2HDdh4=";
-    fetcherVersion = 4;
+    hash = "sha256-ilmR6xfOwkiVDB3bCvavEDvZaJVEot08VmhKBWCEjzo=";
+    fetcherVersion = 5;
   };
 
   # Rust deps vendor from Cargo.lock directly (see cargoLock above) and never
