@@ -1,0 +1,31 @@
+name: Nix
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  check:
+    name: nix flake check (${{ matrix.name }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Pinned: catches regressions from our own commits.
+          - name: own lock
+            override: ''
+          # Branch refs, re-resolved every run, so these legs track upstream and
+          # catch a nixpkgs change that invalidates pnpmDeps.hash. 26.05 is the
+          # channel consumers pin us to via `follows`.
+          - name: nixos-26.05
+            override: '--override-input nixpkgs github:NixOS/nixpkgs/nixos-26.05'
+          - name: nixos-unstable
+            override: '--override-input nixpkgs github:NixOS/nixpkgs/nixos-unstable'
+    steps:
+      - uses: actions/checkout@v7
+      - uses: cachix/install-nix-action@v31
+      - run: nix flake check -L ${{ matrix.override }}
