@@ -38,10 +38,6 @@ Or add it as a flake input in your own `flake.nix` (NixOS)
       inputs.nixpkgs.follows = "nixpkgs";
     };
   };
-
-  outputs = { self, nixpkgs, keyboard-app, ... }@inputs: {
-    # ...
-  };
 }
 ```
 
@@ -70,3 +66,7 @@ Linux (1st class), Windows, Macos
 - Why Tauri?
 
 Smallest bundles and easy to port across different platforms.
+
+- Why not GTK or Qt++?
+
+I value my sanity, thank you
