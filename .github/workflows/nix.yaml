@@ -19,10 +19,10 @@ jobs:
           - name: own lock
             override: ''
           # Branch refs, re-resolved every run, so these legs track upstream and
-          # catch a nixpkgs change that invalidates pnpmDeps.hash. 26.05 is the
+          # catch a nixpkgs change that invalidates pnpmDeps.hash. 26.11 is the
           # channel consumers pin us to via `follows`.
-          - name: nixos-26.05
-            override: '--override-input nixpkgs github:NixOS/nixpkgs/nixos-26.05'
+          - name: nixos-26.11
+            override: '--override-input nixpkgs github:NixOS/nixpkgs/nixos-26.11'
           - name: nixos-unstable
             override: '--override-input nixpkgs github:NixOS/nixpkgs/nixos-unstable'
     steps:
