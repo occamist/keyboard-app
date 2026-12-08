@@ -19,40 +19,6 @@ git clone https://github.com/occamist/keyboard-app
 pnpm install && pnpm tauri build 
 ```
 
-### Nix
-
-Or run directly with Nix
-
-```shell
-nix run github:occamist/keyboard-app
-```
-
-Or add it as a flake input in your own `flake.nix` (NixOS)
-
-```nix
-{
-  inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
-    keyboard-app = {
-      url = "github:occamist/keyboard-app";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-  };
-}
-```
-
-then reference it in `environment.systemPackages`
-
-```nix
-{ pkgs, inputs, ... }:
-{
-  environment.systemPackages = [
-    inputs.keyboard-app.packages.${pkgs.stdenv.hostPlatform.system}.default
-  ];
-}
-```
-
-
 ### FAQs
 
 - What are supported languages?
