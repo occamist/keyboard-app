@@ -17,6 +17,7 @@ import {
     SPACE,
 } from "./keyboard.ts";
 import { composeKorean } from "./korean-composer.ts";
+import { composeVietnamese, findShortcutHints } from "./vietnamese-composer.ts";
 
 type KeyData = {
     key: string; // Store button's data-key
@@ -94,6 +95,7 @@ class KeyboardApp {
             this.textInput.value = previousValue;
             this.textInput.focus();
             this.textInput.setSelectionRange(previousValue.length, previousValue.length);
+            this.updateShortcutHints();
         }
     }
 
@@ -104,6 +106,7 @@ class KeyboardApp {
             this.textInput.value = nextValue;
             this.textInput.focus();
             this.textInput.setSelectionRange(nextValue.length, nextValue.length);
+            this.updateShortcutHints();
         }
     }
 
@@ -191,6 +194,11 @@ class KeyboardApp {
         });
 
         // Text area Listener
+        // Typing is handled above, these cover moving the cursor and native editing
+        for (const event of ["input", "keyup", "mouseup", "select"]) {
+            this.textInput.addEventListener(event, () => this.updateShortcutHints());
+        }
+
         this.textInput.addEventListener("paste", () => {
             this.saveState();
         });
@@ -297,7 +305,7 @@ class KeyboardApp {
 
     private handleShift(): void {
         this.isShifted = !this.isShifted;
-        this.updateKeyboardDisplay();
+        this.updateShortcutHints();
     }
 
     private handleEnter(): void {
@@ -324,6 +332,10 @@ class KeyboardApp {
             const { text, cursorPos } = composeKorean(textBefore, character);
             this.textInput.value = text + textAfter;
             this.textInput.setSelectionRange(cursorPos, cursorPos);
+        } else if (this.currentLanguage === "VI") {
+            const { text, cursorPos } = composeVietnamese(textBefore, character);
+            this.textInput.value = text + textAfter;
+            this.textInput.setSelectionRange(cursorPos, cursorPos);
         } else {
             this.textInput.value = textBefore + character + textAfter;
             const cursorPos = start + character.length;
@@ -331,6 +343,7 @@ class KeyboardApp {
         }
 
         this.textInput.focus();
+        this.updateShortcutHints();
     }
 
     private handleBackspace(): void {
@@ -359,6 +372,7 @@ class KeyboardApp {
         }
 
         this.textInput.focus();
+        this.updateShortcutHints();
     }
 
     private animateButton(btn: HTMLButtonElement): void {
@@ -369,8 +383,28 @@ class KeyboardApp {
         }, 150);
     }
 
+    // Highlight the keys that would trigger a shortcut if pressed next, showing the resulting letters
+    private updateShortcutHints(): void {
+        this.updateKeyboardDisplay(); // Restore the letters replaced by earlier hints
+
+        let hints = new Map<string, string>();
+        if (this.currentLanguage === "VI") {
+            const textBefore = this.textInput.value.substring(0, this.textInput.selectionStart || 0);
+            hints = findShortcutHints(textBefore, this.isShifted);
+        }
+
+        this.keyButtons.forEach(({ key, element }) => {
+            const hint = hints.get(key);
+            element.classList.toggle("shortcut-hint", hint !== undefined);
+
+            const mappedSpan = element.querySelector(".key-mapped");
+            if (hint && mappedSpan) mappedSpan.textContent = hint;
+        });
+    }
+
     resetText() {
         this.textInput.value = "";
+        this.updateShortcutHints();
     }
 
     async copyText(): Promise<void> {
@@ -389,8 +423,8 @@ class KeyboardApp {
     setLanguage(lc: LanguageCode): void {
         this.currentLanguage = lc;
         this.isShifted = false; // Reset shift when changing language
-        this.updateKeyboardDisplay();
         this.updateFonts(this.currentLanguage);
+        this.updateShortcutHints();
     }
 }
 

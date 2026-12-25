@@ -19,6 +19,15 @@ git clone https://github.com/occamist/keyboard-app
 pnpm install && pnpm tauri build 
 ```
 
+### Development
+
+```shell
+nix-shell # only on Nix, provides the toolchain and system libraries
+pnpm install
+pnpm tauri dev
+pnpm test && pnpm check
+```
+
 ### FAQs
 
 - What are supported languages?

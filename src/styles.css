@@ -123,6 +123,16 @@ body {
     background: #f0f0f0;
 }
 
+.key-button.shortcut-hint {
+    background: #ffb300;
+    border-color: #e65100;
+}
+
+.key-button.shortcut-hint .key-original,
+.key-button.shortcut-hint .key-mapped {
+    color: #0f0f0f;
+}
+
 .key-button.active {
     background: #4caf50;
     color: white;
