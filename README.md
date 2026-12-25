@@ -28,6 +28,20 @@ pnpm tauri dev
 pnpm test && pnpm check
 ```
 
+### Release
+
+1. Wait for the tests to pass on `main`, the publish workflow doesn't run them
+2. Bump the version in `package.json`, `src-tauri/tauri.conf.json` (names the release) and `src-tauri/Cargo.toml`
+3. Update `Cargo.lock`, commit, tag and push. The tag publishes a public release
+
+```shell
+nix-shell --run 'cargo check --manifest-path src-tauri/Cargo.toml' # without Nix, run the quoted command
+git commit -am "prepare for release vX.Y.Z"
+git push
+git tag vX.Y.Z
+git push origin vX.Y.Z
+```
+
 ### FAQs
 
 - What are supported languages?
